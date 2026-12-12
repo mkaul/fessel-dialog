@@ -3,6 +3,15 @@
 Offline-first Web-App ohne Abhängigkeiten und ohne Build. UI-Sprache Deutsch, Code-Kommentare Englisch.
 Architektur: docs/ARCHITEKTUR.md · Hintergrund: docs/STAERKEN.md
 
+## Fessel-Dialog
+
+- Inhalt nur in `data/dialog.js` (Format `fessel-dialog/1`, siehe README). Jeder Text braucht `de` und `en`.
+- Logik nur in `lib/engine.js` (rein, Node-testbar). Die Seiten rendern, was die Engine liefert.
+- Nach jeder Inhaltsänderung `npm run check` (Graph) und `npm test` (u. a. 300 Zufallsläufe).
+- Maßstab der Rückmeldungen ist der Pāli-Kanon. Abweichungen von Simply The Seen ausdrücklich kennzeichnen.
+  Kanonstellen vor dem Eintragen gegen eine Übersetzung prüfen.
+- Klassen A–G und `map`-IDs folgen der Near-Misses-Karte `map-buddha.html`; neue IDs in `tools/check-dialog.mjs` nachtragen.
+
 ## Grundsätze (nicht verhandelbar)
 
 1. **Offline zuerst.** Die App darf im Normalbetrieb nie auf das Netz warten. Online geht sie nur über

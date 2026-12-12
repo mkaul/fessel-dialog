@@ -2,11 +2,11 @@
   "name": "fessel-dialog",
   "version": "0.1.0",
   "private": true,
-  "description": "Sokratischer Dialog durch die zehn Fesseln (saṃyojana) – offline.",
+  "description": "Sokratischer Dialog durch die zehn Fesseln (saṃyojana): Multiple Choice mit Verzweigung, Rückmeldung mit Quellen, Bezug zu den Near-Misses-Karten. Offline, Deutsch und Englisch.",
   "type": "module",
   "scripts": {
     "serve": "node tools/serve.mjs",
-    "check": "node tools/check.mjs",
+    "check": "node tools/check.mjs && node tools/check-dialog.mjs",
     "bump": "node tools/bump.mjs",
     "icons": "node tools/make-icons.mjs",
     "test": "node tests/run-node.mjs",

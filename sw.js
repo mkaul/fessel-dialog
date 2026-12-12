@@ -25,9 +25,17 @@ const CDN_CACHE = `${CACHE_PREFIX}cdn`;
 // nothing referenced by the app is missing here.
 const PRECACHE_URLS = [
   './index.html',
+  './stand.html',
   './settings.html',
   './app.js',
+  './stand.js',
   './settings.js',
+  './data/dialog.js',
+  './lib/engine.js',
+  './lib/richtext.js',
+  './lib/render.js',
+  './lib/i18n.js',
+  './lib/session.js',
   './style.css',
   './manifest.json',
   './lib/config.js',

@@ -1,33 +1,34 @@
-import { SECRETS } from './lib/config.js';
 import { requestPersistence, storageInfo } from './lib/db.js';
-import { getSecret, setSecret } from './lib/settings.js';
+import { getLang, setLang, getFeedbackMode, setFeedbackMode, applyStatic } from './lib/i18n.js';
 import { h, toast, formatBytes } from './lib/ui.js';
 import { mountHeaderMenu } from './lib/header-menu.js';
 import { registerServiceWorker, getRegistration, getVersion, checkForUpdate } from './lib/update.js';
 
 registerServiceWorker();
-mountHeaderMenu({ current: 'settings' });
+mountHeaderMenu({ current: 'settings', onLang: l => onLang(l) });
 
 const $ = id => document.getElementById(id);
 
-// ── Secrets ─────────────────────────────────────────────────────────────────
+// ── Dialogue settings ───────────────────────────────────────────────────────
 
-$('secrets').append(...SECRETS.map(secret => {
-  const input = h('input', {
-    type: 'password', value: getSecret(secret.key), placeholder: secret.placeholder || '',
-    autocomplete: 'off', spellcheck: false, class: 'grow',
-  });
-  const toggle = h('button', { type: 'button', class: 'btn btn-small', 'aria-label': 'Anzeigen' }, '👁');
-  toggle.addEventListener('click', () => { input.type = input.type === 'password' ? 'text' : 'password'; });
-  input.addEventListener('change', () => {
-    const ok = setSecret(secret.key, input.value.trim());
-    toast(ok ? 'Gespeichert (nur auf diesem Gerät).' : 'Konnte nicht gespeichert werden (privater Modus?).', { type: ok ? 'success' : 'error' });
-  });
-  return h('label', { class: 'field' },
-    h('span', {}, secret.label),
-    h('div', { class: 'row' }, input, toggle),
-    secret.help && h('small', { class: 'muted' }, secret.help));
-}));
+function initChoices() {
+  const lang = getLang();
+  document.querySelector(`input[name="lang"][value="${lang}"]`).checked = true;
+  document.querySelector(`input[name="feedback"][value="${getFeedbackMode()}"]`).checked = true;
+}
+document.getElementById('lang-choice').addEventListener('change', e => {
+  setLang(e.target.value);
+  applyStatic(document, e.target.value);
+  mountHeaderMenu({ current: 'settings', onLang: onLang });
+  toast(e.target.value === 'en' ? 'Language: English' : 'Sprache: Deutsch', { type: 'success', timeout: 1500 });
+});
+document.getElementById('feedback-choice').addEventListener('change', e => {
+  setFeedbackMode(e.target.value);
+  toast(getLang() === 'en' ? 'Saved.' : 'Gespeichert.', { type: 'success', timeout: 1500 });
+});
+function onLang(l) { applyStatic(document, l); initChoices(); }
+applyStatic(document, getLang());
+initChoices();
 
 // ── Storage ─────────────────────────────────────────────────────────────────
 

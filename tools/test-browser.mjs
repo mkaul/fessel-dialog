@@ -3,7 +3,7 @@
 // app so the update scenario can change files:
 //   1. tests/index.html self-test
 //   2. index.html, settings.html, icon generator load without console errors
-//   3. E2E: create an entry → server OFF → reload: app + data still there
+//   3. E2E: answer in the dialogue → server OFF → reload: app + session still there
 //      → server ON with bumped version → new version waits (no silent
 //      switch) → "Update" button → reload into the new version
 //   npm run test:browser          (CHROME=/path/to/chrome to override)
@@ -95,7 +95,7 @@ async function open(url) {
 let exitCode = 0;
 try {
   // 1. App pages load without errors (and install the service worker).
-  for (const page of ['index.html', 'settings.html', 'tools/icon-generator.html']) {
+  for (const page of ['index.html', 'stand.html', 'settings.html', 'index.html?lang=en', 'stand.html?lang=en', 'tools/icon-generator.html']) {
     problems.length = 0;
     await open(base + page);
     await sleep(800);
@@ -127,22 +127,27 @@ try {
   };
   const menuVersion = `document.querySelector('.menu-version')?.textContent || ''`;
 
+  const title = `document.querySelector('.node-title')?.textContent || ''`;
+  await open(base + 'index.html');
+  await evaluate(`localStorage.setItem('${APP_ID}:lang', '"de"')`);
   await open(base + 'index.html');
   step(await waitFor('!!navigator.serviceWorker.controller'), 'Service Worker steuert die Seite');
-  await evaluate(`(() => {
-    const f = document.getElementById('entry-form');
-    f.elements.title.value = 'Offline-Test';
-    f.elements.text.value = 'überlebt Server-Abschaltung';
-    f.requestSubmit();
-  })()`);
-  step(await waitFor(`document.querySelectorAll('#entry-list li').length === 1`), 'Eintrag angelegt');
+  await waitFor(`${title} === 'Zehn Fesseln, Schritt für Schritt'`);
+  await evaluate(`document.querySelector('#node-actions .btn-primary').click()`);
+  await waitFor(`${title} === 'Was ist eine Fessel?'`);
+  await evaluate(`document.querySelectorAll('.option')[2].click()`);
+  step(await waitFor(`document.querySelector('.feedback .verdict')?.textContent === 'Trifft'`), 'Antwort ausgewertet (Rückmeldung „Trifft“)');
+  await evaluate(`document.getElementById('btn-next').click()`);
+  step(await waitFor(`${title} === 'Was fällt weg?'`), 'Sprung zur ersten Fessel');
 
   await stopServer();
   problems.length = 0;
   await open(base + 'index.html');
-  step(await waitFor(`document.querySelector('.entry-title')?.textContent === 'Offline-Test'`), 'Server aus: App startet aus dem Cache, Eintrag aus IndexedDB da');
+  step(await waitFor(`${title} === 'Was fällt weg?'`), 'Server aus: App startet aus dem Cache, Sitzung aus IndexedDB da');
   await open(base);
-  step(await waitFor(`!!document.getElementById('entry-form')`), 'Server aus: Start-URL "./" liefert die App');
+  step(await waitFor(`!!document.querySelector('.node-title')`), 'Server aus: Start-URL "./" liefert die App');
+  await open(base + 'stand.html');
+  step(await waitFor(`document.querySelector('#current .tag-insight') !== null`), 'Server aus: Seite „Stand“ zeigt die Einsicht');
   await open(base + 'settings.html');
   step(await waitFor(`document.getElementById('app-version')?.textContent === '${v1}'`), `Server aus: Einstellungen laden, Version ${v1}`);
   step(problems.length === 0, `Server aus: keine Fehler in der Konsole${problems.length ? ' – ' + problems.join(' | ') : ''}`);
@@ -167,7 +172,7 @@ try {
   await evaluate(`document.getElementById('btn-update').click()`);
   await sleep(500);
   step(await waitFor(`${menuVersion} === 'Version ${v2}'`, 15000), `Update-Button: neu geladen in Version ${v2}`);
-  step(await waitFor(`document.querySelector('.entry-title')?.textContent === 'Offline-Test'`), 'Daten nach Update unverändert');
+  step(await waitFor(`${title} === 'Was fällt weg?'`), 'Daten nach Update unverändert');
   const caches = await evaluate(`caches.keys()`);
   step(JSON.stringify(caches) === JSON.stringify([`${APP_ID}-v${v2}`]), `Alter Cache entfernt (${caches.join(', ')})`);
 

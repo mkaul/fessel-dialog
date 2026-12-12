@@ -6,6 +6,28 @@ import { planStoreMerge, sameValue } from '../lib/merge.js';
 import { collectBackup, backupToZip, backupToJson, readBackupFile, planImport, applyImport } from '../lib/backup.js';
 import { BACKUP_FORMAT, STORES } from '../lib/config.js';
 import { encodePng, pngInfo, drawDefaultIcon } from '../tools/png.js';
+import dialog from '../data/dialog.js';
+import { newState, choose, viewNode, validateDialog, summarize, undo, replay, evalCond, MAX_VISITS } from '../lib/engine.js';
+import { refURL, parseRich, parseInline, nearMissURL } from '../lib/richtext.js';
+
+// Walk the dialogue choosing answers with `pick(view, state)` until the end.
+function walk(pick, { maxSteps = 400, lang = 'de' } = {}) {
+  let s = newState(dialog);
+  const seen = [];
+  for (let i = 0; i < maxSteps && !s.finished; i++) {
+    const v = viewNode(dialog, s, lang);
+    seen.push(v);
+    const opt = v.kind === 'question' ? pick(v, s) : 'next';
+    s = choose(dialog, s, opt, `2026-12-12T10:${String(i % 60).padStart(2, '0')}:00.000Z`, lang).state;
+  }
+  return { state: s, seen };
+}
+const rightOf = id => dialog.nodes[id].options.find(o => o.verdict === 'right' || o.verdict === 'open').id;
+
+// Deterministic PRNG for the random walks (mulberry32).
+function rng(seed) {
+  return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
 
 // Archive written by macOS `zip -r` — folder entry, UTF-8 name "grüße.txt",
 // one DEFLATE and one STORED entry.
@@ -143,7 +165,7 @@ export const tests = [
   // ── Backup ───────────────────────────────────────────────────────────────
   { name: 'Backup: ZIP-Rundreise mit Anhang', async run() {
     const png = new Blob([new Uint8Array([137, 80, 78, 71, 1, 2, 3])], { type: 'image/png' });
-    const source = memoryDb({ entries: [entry('a', { attachment: { name: 'bild.png', type: 'image/png', size: png.size, blob: png } }), entry('b')] });
+    const source = memoryDb({ sessions: [entry('a', { attachment: { name: 'bild.png', type: 'image/png', size: png.size, blob: png } }), entry('b')] });
     const envelope = await collectBackup(source, { appVersion: '9.9.9' });
     assert.equal(envelope.format, BACKUP_FORMAT);
     const file = new File([await backupToZip(envelope)], 'backup.zip');
@@ -154,7 +176,7 @@ export const tests = [
     assert.equal(sections[0].items.length, 2);
     assert.equal(await applyImport(sections, target), 2);
 
-    const [a] = (await target.getAll('entries')).filter(r => r.id === 'a');
+    const [a] = (await target.getAll('sessions')).filter(r => r.id === 'a');
     assert.ok(a.attachment.blob instanceof Blob, 'Anhang ist wieder ein Blob');
     assert.equal(a.attachment.blob.type, 'image/png');
     assert.deepEqual([...new Uint8Array(await a.attachment.blob.arrayBuffer())], [137, 80, 78, 71, 1, 2, 3]);
@@ -165,24 +187,24 @@ export const tests = [
 
   { name: 'Backup: JSON-Rundreise (Anhang als Base64)', async run() {
     const blob = new Blob(['Anhang äöü'], { type: 'text/plain' });
-    const source = memoryDb({ entries: [entry('a', { attachment: { name: 'a.txt', type: 'text/plain', size: blob.size, blob } })] });
+    const source = memoryDb({ sessions: [entry('a', { attachment: { name: 'a.txt', type: 'text/plain', size: blob.size, blob } })] });
     const json = await backupToJson(await collectBackup(source));
     const parsed = JSON.parse(await json.text());
-    assert.equal(typeof parsed.stores.entries[0].attachment.blob.$blob.base64, 'string');
+    assert.equal(typeof parsed.stores.sessions[0].attachment.blob.$blob.base64, 'string');
     const restored = await readBackupFile(new File([json], 'x.json'));
-    assert.equal(await restored.stores.entries[0].attachment.blob.text(), 'Anhang äöü');
+    assert.equal(await restored.stores.sessions[0].attachment.blob.text(), 'Anhang äöü');
   } },
 
   { name: 'Backup: von Finder neu gezippt (Unterordner + __MACOSX)', async run() {
     const blob = new Blob(['xyz'], { type: 'text/plain' });
-    const original = await backupToZip(await collectBackup(memoryDb({ entries: [entry('a', { attachment: { name: 'a.txt', type: 'text/plain', size: 3, blob } })] })));
+    const original = await backupToZip(await collectBackup(memoryDb({ sessions: [entry('a', { attachment: { name: 'a.txt', type: 'text/plain', size: 3, blob } })] })));
     const rezipped = await zip([
       ...(await unzip(original)).map(f => ({ name: `Sicherung/${f.name}`, data: f.bytes })),
       { name: '__MACOSX/Sicherung/._data.json', data: 'junk' },
       { name: 'Sicherung/.DS_Store', data: 'junk' },
     ]);
     const restored = await readBackupFile(new File([rezipped], 'Sicherung.zip'));
-    assert.equal(await restored.stores.entries[0].attachment.blob.text(), 'xyz');
+    assert.equal(await restored.stores.sessions[0].attachment.blob.text(), 'xyz');
   } },
 
   { name: 'Backup: fremde, neuere und kaputte Dateien werden abgelehnt', async run() {
@@ -191,6 +213,134 @@ export const tests = [
     const newer = new File([JSON.stringify({ format: BACKUP_FORMAT, schemaVersion: 999, stores: {} })], 'x.json');
     await assert.rejects(() => readBackupFile(newer), /neueren App-Version/);
     await assert.rejects(() => readBackupFile(new File(['kaputt'], 'x.json')), /weder/);
+  } },
+
+  // ── Dialogue content and engine ──────────────────────────────────────────
+  { name: 'Dialog: Graph ist gültig (Ziele, Erreichbarkeit, Kreise mit Ausweg, DE+EN)', async run() {
+    const { errors, nodeCount } = validateDialog(dialog);
+    assert.deepEqual(errors, []);
+    assert.ok(nodeCount >= 30, `nur ${nodeCount} Knoten`);
+  } },
+
+  { name: 'Dialog: richtige Antworten führen durch Fessel 1–3 zum Ende', async run() {
+    const { state, seen } = walk(v => rightOf(v.id));
+    assert.ok(state.finished, 'Ende erreicht');
+    const ids = new Set(seen.map(v => v.id));
+    for (const must of ['f1-was', 'f1-gewahrsein', 'f1-khemaka', 'f2-sechzehn', 'f3-was', 'f3-mitte', 'f1-bilanz', 'f2-bilanz', 'f3-bilanz'])
+      assert.ok(ids.has(must), `${must} nicht besucht`);
+    assert.ok(seen.every(v => !v.mirror), 'ohne Fehler keine Rückkehr');
+    const sum = summarize(dialog, state);
+    assert.equal(sum.verdicts.miss, 0);
+    assert.ok(sum.insights.length >= 15, `nur ${sum.insights.length} Einsichten`);
+  } },
+
+  { name: 'Dialog: Rückkehr zeigt Spiegel, Variante und vorige Antwort', async run() {
+    let s = newState(dialog);
+    s = choose(dialog, s, 'next').state;                 // start → p-natur
+    s = choose(dialog, s, 'a').state;                    // → p-saeugling
+    s = choose(dialog, s, 'a').state;                    // Prä/Trans → back to p-natur
+    assert.equal(s.current, 'p-natur');
+    const v = viewNode(dialog, s, 'de');
+    assert.equal(v.mirror.visit, 2);
+    assert.equal(v.mirror.last.id, 'a');
+    assert.ok(v.lead.includes('Säugling'), 'Variante zum Säugling');
+    assert.ok(v.options.find(o => o.id === 'a').previous, 'vorige Antwort markiert');
+    assert.ok(v.mirror.missed.some(t => t.id === 'p-praetrans'), 'Fehlsicht seit dem letzten Besuch');
+    const en = viewNode(dialog, s, 'en');
+    assert.ok(en.lead.includes('infant') && en.question.startsWith('What is a fetter'));
+  } },
+
+  { name: 'Dialog: Kreis endet nach höchstens MAX_VISITS über den Ausweg', async run() {
+    let s = newState(dialog);
+    s = choose(dialog, s, 'next').state;
+    for (let i = 0; i < 10 && s.current !== 'f1-was'; i++) s = choose(dialog, s, 'a').state;
+    assert.equal(s.current, 'f1-was', 'Ausweg aus der Schleife p-natur ⇄ p-saeugling');
+    assert.ok(s.visits['p-natur'] <= MAX_VISITS && s.visits['p-saeugling'] <= MAX_VISITS);
+  } },
+
+  { name: 'Dialog: Umweg über den Zweifel kehrt zur zweiten Fessel zurück', async run() {
+    // f2-sechzehn c → f1-gewahrsein; the right answer there leads back into fetter 2.
+    const { seen } = walk((v, s) => (v.id === 'f2-sechzehn' && !s.tags['f2-gewahrsein-antwort'] ? 'c' : rightOf(v.id)));
+    const i = seen.findIndex(v => v.id === 'f2-sechzehn');
+    assert.equal(seen[i + 1].id, 'f1-gewahrsein');
+    assert.ok(seen[i + 1].lead.includes('Zweifel'), 'Variante nennt den Umweg');
+    assert.equal(seen[i + 2].id, 'f2-nahrung');
+  } },
+
+  { name: 'Dialog: 300 Zufallsläufe enden ohne Fehler und ohne Endlosschleife', async run() {
+    for (let seed = 1; seed <= 300; seed++) {
+      const r = rng(seed);
+      const { state } = walk(v => v.options[Math.floor(r() * v.options.length)].id, { lang: seed % 2 ? 'de' : 'en' });
+      assert.ok(state.finished, `Lauf ${seed} endet nicht`);
+      assert.ok(Object.values(state.visits).every(n => n <= MAX_VISITS), `Lauf ${seed}: Knoten öfter als ${MAX_VISITS}× besucht`);
+    }
+  } },
+
+  { name: 'Dialog: Rücknahme (undo) = Neuaufbau ohne letzten Schritt', async run() {
+    const r = rng(7);
+    let s = newState(dialog);
+    for (let i = 0; i < 12; i++) {
+      const v = viewNode(dialog, s);
+      s = choose(dialog, s, v.kind === 'question' ? v.options[Math.floor(r() * v.options.length)].id : 'next').state;
+    }
+    const before = replay(dialog, s.history.slice(0, -1));
+    assert.deepEqual(undo(dialog, s), before);
+    assert.equal(undo(dialog, newState(dialog)).current, 'start');
+  } },
+
+  { name: 'Dialog: Bedingungen has/any/not/visit/unvisited/classMin', async run() {
+    const s = { current: 'x', visits: { x: 2, y: 1 }, tags: { 'f1-kein-selbst': 2, 'f1-zwanzig': 1 }, history: [] };
+    assert.ok(evalCond({ has: ['f1-zwanzig'], not: ['f1-gefuehl'], visit: 2, visited: ['y'], unvisited: ['z'] }, s, dialog));
+    assert.ok(evalCond({ classMin: { B: 2 } }, s, dialog));
+    assert.ok(!evalCond({ classMin: { B: 3 } }, s, dialog));
+    assert.ok(!evalCond({ any: ['f1-gefuehl'] }, s, dialog));
+    assert.ok(!evalCond({ unvisited: ['y'] }, s, dialog));
+  } },
+
+  { name: 'Dialog: Validierung findet fehlende Ziele und Kreise ohne Ausweg', async run() {
+    const L = t => ({ de: t, en: t });
+    const bad = {
+      format: 'fessel-dialog/1', start: 'a', fetters: {}, classes: {}, tags: {},
+      nodes: {
+        a: { kind: 'question', title: L('A'), q: L('?'), options: [
+          { id: '1', verdict: 'miss', text: L('x'), fb: L('y'), next: 'b' },
+          { id: '2', verdict: 'right', text: L('x'), fb: L('y'), next: 'fehlt' }] },
+        b: { kind: 'info', title: L('B'), next: 'a' },
+      },
+    };
+    const { errors } = validateDialog(bad);
+    assert.ok(errors.some(e => e.includes('„fehlt“')), 'fehlendes Ziel');
+    assert.ok(errors.some(e => e.includes('Kreis') && e.includes('exit')), 'Kreis ohne exit');
+    assert.ok(errors.some(e => e.includes('Endknoten')), 'kein Ende');
+  } },
+
+  { name: 'Text: Kanonstellen, Links, Kursiv', async run() {
+    assert.equal(refURL('MN', '44', null, 'de'), 'https://www.palikanon.com/majjhima/zumwinkel/m044z.html');
+    assert.equal(refURL('SN', '22', '89', 'de'), 'https://www.palikanon.com/samyutta/sam22_090.html#s22_89');
+    assert.equal(refURL('SN', '22', '89', 'en'), 'https://suttacentral.net/sn22.89/en/sujato');
+    assert.equal(refURL('Sn', '4', '9', 'en'), 'https://suttacentral.net/snp4.9/en/sujato');
+    const [para] = parseRich('Siehe MN 2 und [Simply The Seen](https://www.simplytheseen.com/) über *anattā*.', 'en');
+    assert.deepEqual(para.map(t => t.type), ['text', 'link', 'text', 'link', 'text', 'em', 'text']);
+    assert.equal(para[1].href, 'https://suttacentral.net/mn2/en/sujato');
+    assert.equal(parseRich('a\n\nb').length, 2);
+    assert.equal(parseInline('DNA 12').length, 1, 'kein Treffer mitten im Wort');
+    assert.equal(nearMissURL('glas', 'en'), 'https://mkaul.github.io/near-misses/map-buddha.html?lang=en#glas');
+  } },
+
+  { name: 'Dialog: alle Texte ohne Markup-Fehler (Sternchen, Klammern)', async run() {
+    const all = [];
+    const add = (l, where) => l && ['de', 'en'].forEach(k => all.push([l[k], `${where}.${k}`]));
+    for (const [id, n] of Object.entries(dialog.nodes)) {
+      add(n.title, id); add(n.text, id); add(n.q, id);
+      (n.variants || []).forEach((v, i) => add(v.lead, `${id}.v${i}`));
+      (n.options || []).forEach(o => { add(o.text, `${id}.${o.id}`); add(o.fb, `${id}.${o.id}.fb`); });
+    }
+    for (const [text, where] of all) {
+      const rendered = parseRich(text).flat().map(t => t.text).join('');
+      assert.ok(!rendered.includes('*'), `${where}: ungeschlossenes *`);
+      assert.ok(!/\]\(/.test(rendered), `${where}: kaputter Link`);
+      assert.ok(!/\{\w+\}/.test(rendered) || where.includes('.v'), `${where}: Platzhalter außerhalb einer Variante`);
+    }
   } },
 
   // ── Icons ────────────────────────────────────────────────────────────────
@@ -214,21 +364,21 @@ export const tests = [
     const events = [];
     testDb.onChange(e => events.push(e.store));
     const blob = new Blob(['inhalt'], { type: 'text/plain' });
-    await testDb.put('entries', entry('a', { attachment: { name: 'x.txt', type: 'text/plain', size: 6, blob } }));
-    await testDb.putMany('entries', [entry('b'), entry('c')]);
-    assert.equal(await testDb.count('entries'), 3);
-    const a = await testDb.get('entries', 'a');
+    await testDb.put('sessions', entry('a', { attachment: { name: 'x.txt', type: 'text/plain', size: 6, blob } }));
+    await testDb.putMany('sessions', [entry('b'), entry('c')]);
+    assert.equal(await testDb.count('sessions'), 3);
+    const a = await testDb.get('sessions', 'a');
     assert.equal(await a.attachment.blob.text(), 'inhalt');
-    await testDb.delete('entries', 'b');
-    assert.deepEqual((await testDb.getAll('entries')).map(r => r.id).sort(), ['a', 'c']);
-    assert.deepEqual(events, ['entries', 'entries', 'entries']);
+    await testDb.delete('sessions', 'b');
+    assert.deepEqual((await testDb.getAll('sessions')).map(r => r.id).sort(), ['a', 'c']);
+    assert.deepEqual(events, ['sessions', 'sessions', 'sessions']);
 
     // Full backup round trip against real IndexedDB.
     const zipBlob = await backupToZip(await collectBackup(testDb));
-    await testDb.clear('entries');
+    await testDb.clear('sessions');
     const sections = await planImport(await readBackupFile(new File([zipBlob], 'b.zip')), testDb);
     await applyImport(sections, testDb);
-    assert.equal(await (await testDb.get('entries', 'a')).attachment.blob.text(), 'inhalt');
+    assert.equal(await (await testDb.get('sessions', 'a')).attachment.blob.text(), 'inhalt');
 
     await testDb.destroy();
   } },

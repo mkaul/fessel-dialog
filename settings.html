@@ -27,20 +27,43 @@
   <header class="app-header">
     <a class="app-title" href="index.html">
       <img src="icons/icon-192.png" alt="" width="30" height="30">
-      <span>Fessel-Dialog</span>
+      <span data-i18n="appName">Fessel-Dialog</span>
     </a>
     <nav id="app-menu" aria-label="Hauptmenü"></nav>
   </header>
 
   <main class="container">
-    <h1>Einstellungen</h1>
+    <h1 data-i18n-de="Einstellungen" data-i18n-en="Settings">Einstellungen</h1>
 
     <section class="card stack">
-      <h2>🔑 API-Schlüssel</h2>
-      <p class="muted small">Liegen nur im lokalen Speicher dieses Geräts (localStorage) und sind nie Teil eines Exports.</p>
-      <div id="secrets" class="stack"></div>
+      <h2 data-i18n-de="🪢 Dialog" data-i18n-en="🪢 Dialogue">🪢 Dialog</h2>
+      <fieldset class="choice" id="lang-choice">
+        <legend data-i18n-de="Sprache" data-i18n-en="Language">Sprache</legend>
+        <label class="check"><input type="radio" name="lang" value="de"> Deutsch</label>
+        <label class="check"><input type="radio" name="lang" value="en"> English</label>
+      </fieldset>
+      <fieldset class="choice" id="feedback-choice">
+        <legend data-i18n-de="Rückmeldung zu den Antworten" data-i18n-en="Feedback on answers">Rückmeldung zu den Antworten</legend>
+        <label class="check"><input type="radio" name="feedback" value="immediate">
+          <span><span data-i18n-de="Sofort nach jeder Antwort" data-i18n-en="Immediately after each answer">Sofort nach jeder Antwort</span><br>
+          <small class="muted" data-i18n-de="Analyse mit Quellen direkt unter der Frage, dann weiter." data-i18n-en="Analysis with sources right below the question, then continue.">Analyse mit Quellen direkt unter der Frage, dann weiter.</small></span></label>
+        <label class="check"><input type="radio" name="feedback" value="end">
+          <span><span data-i18n-de="Gebündelt am Ende jedes Abschnitts" data-i18n-en="Collected at the end of each section">Gebündelt am Ende jedes Abschnitts</span><br>
+          <small class="muted" data-i18n-de="Ungestört durchgehen; die Rückmeldungen erscheinen im Zwischenstand jeder Fessel und auf der Seite „Stand“." data-i18n-en="Go through undisturbed; feedback appears in the interim result of each fetter and on the “Progress” page.">Ungestört durchgehen; die Rückmeldungen erscheinen im Zwischenstand jeder Fessel und auf der Seite „Stand“.</small></span></label>
+      </fieldset>
+      <p class="muted small" data-i18n-de="Der Rückmeldemodus wirkt auf die Darstellung, nicht auf den Weg durch den Dialog. Die Sprungregeln hängen immer von deinen Antworten ab." data-i18n-en="The feedback mode changes the display, not the route through the dialogue. The branching always depends on your answers.">Der Rückmeldemodus wirkt auf die Darstellung, nicht auf den Weg durch den Dialog. Die Sprungregeln hängen immer von deinen Antworten ab.</p>
     </section>
 
+    <section class="card stack">
+      <h2 data-i18n-de="📚 Quellen" data-i18n-en="📚 Sources">📚 Quellen</h2>
+      <ul class="sources small">
+        <li><span data-i18n-de="Kanonstellen auf Deutsch:" data-i18n-en="Canon passages in German:">Kanonstellen auf Deutsch:</span> <a href="https://www.palikanon.com/" target="_blank" rel="noopener">palikanon.com</a> <span class="muted" data-i18n-de="(Majjhima: Zumwinkel; beim Aṅguttara und Sutta-Nipāta führt der Link zum Index)" data-i18n-en="(Majjhima: Zumwinkel; for Aṅguttara and Sutta-Nipāta the link leads to the index)">(Majjhima: Zumwinkel; beim Aṅguttara und Sutta-Nipāta führt der Link zum Index)</span></li>
+        <li><span data-i18n-de="Kanonstellen auf Englisch:" data-i18n-en="Canon passages in English:">Kanonstellen auf Englisch:</span> <a href="https://suttacentral.net/" target="_blank" rel="noopener">SuttaCentral</a> (Bhikkhu Sujato)</li>
+        <li><a href="https://www.simplytheseen.com/the-ten-fetters.html" target="_blank" rel="noopener">Kevin Schanilec, Simply The Seen</a></li>
+        <li><a href="https://mkaul.github.io/near-misses/" target="_blank" rel="noopener">Near Misses</a> <span class="muted" data-i18n-de="– Landkarten der Fehlformen, Klassen A–G" data-i18n-en="– maps of near misses, classes A–G">– Landkarten der Fehlformen, Klassen A–G</span></li>
+      </ul>
+      <p class="muted small" data-i18n-de="Links öffnen online. Die App selbst läuft vollständig offline." data-i18n-en="Links open online. The app itself runs fully offline.">Links öffnen online. Die App selbst läuft vollständig offline.</p>
+    </section>
     <section class="card stack">
       <h2>💾 Speicher</h2>
       <dl class="kv">

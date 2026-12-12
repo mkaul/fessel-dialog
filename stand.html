@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="de" translate="no">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Stand – Fessel-Dialog</title>
+
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Fesseln">
+
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f4f6fb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b0f19" media="(prefers-color-scheme: dark)">
+  <style>
+    html { background: #f4f6fb; }
+    @media (prefers-color-scheme: dark) { html { background: #0b0f19; } }
+  </style>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="stand.js"></script>
+</head>
+<body>
+  <header class="app-header">
+    <a class="app-title" href="index.html">
+      <img src="icons/icon-192.png" alt="" width="30" height="30">
+      <span data-i18n="appName">Fessel-Dialog</span>
+    </a>
+    <nav id="app-menu" aria-label="Hauptmenü"></nav>
+  </header>
+
+  <main class="container stand-page">
+    <h1 data-i18n="standTitle">Stand</h1>
+    <section id="current" class="card stack"></section>
+    <section class="card stack">
+      <div class="row">
+        <h2 data-i18n="sessions" class="grow" style="margin:0">Sitzungen</h2>
+        <button type="button" class="btn btn-small" id="btn-new" data-i18n="newSession">＋ Neue Sitzung</button>
+      </div>
+      <ul id="sessions" class="session-list"></ul>
+    </section>
+  </main>
+</body>
+</html>

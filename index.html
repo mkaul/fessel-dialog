@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Fessel-Dialog</title>
-  <meta name="description" content="Offline-first Web-App: Daten lokal im Browser, Austausch per Datei.">
+  <meta name="description" content="Sokratischer Dialog durch die zehn Fesseln (saṃyojana) – offline, Deutsch und Englisch.">
 
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
@@ -33,62 +33,16 @@
   <header class="app-header">
     <a class="app-title" href="index.html">
       <img src="icons/icon-192.png" alt="" width="30" height="30">
-      <span>Fessel-Dialog</span>
+      <span data-i18n="appName">Fessel-Dialog</span>
     </a>
     <nav id="app-menu" aria-label="Hauptmenü"></nav>
   </header>
 
-  <main class="container">
-    <section class="card">
-      <form id="entry-form" class="stack" autocomplete="off">
-        <label class="field">
-          <span>Titel</span>
-          <input type="text" name="title" required maxlength="200" placeholder="Worum geht es?">
-        </label>
-        <label class="field">
-          <span>Notiz</span>
-          <textarea name="text" placeholder="Text (optional)"></textarea>
-        </label>
-        <div class="row">
-          <label class="btn file-button">📎 Anhang
-            <input type="file" name="file" id="entry-file">
-          </label>
-          <span id="entry-file-name" class="muted small" style="flex:1;min-width:0;overflow-wrap:anywhere"></span>
-          <button type="submit" class="btn btn-primary">Hinzufügen</button>
-        </div>
-      </form>
-    </section>
-
-    <section class="stack" aria-labelledby="list-heading">
-      <div class="row">
-        <h2 id="list-heading" style="margin:0">Einträge <span id="entry-count" class="muted"></span></h2>
-        <input type="search" id="search" placeholder="Suchen …" aria-label="Einträge durchsuchen" style="flex:1;min-width:8rem">
-      </div>
-      <ul id="entry-list" class="entry-list"></ul>
-      <p id="empty" class="empty" hidden>
-        Noch keine Einträge.<br>
-        Alles bleibt auf diesem Gerät – zum Übertragen ☰ → Exportieren / Importieren.
-      </p>
-    </section>
+  <main class="container dialog-page">
+    <nav id="progress" class="progress" aria-label="Fesseln"></nav>
+    <article id="node" class="card node" aria-live="polite"></article>
+    <div id="node-actions" class="row node-actions"></div>
   </main>
-
-  <dialog id="edit-dialog" class="dialog">
-    <form method="dialog" class="dialog-inner" id="edit-form">
-      <h2 class="dialog-title">Eintrag bearbeiten</h2>
-      <div class="dialog-body">
-        <label class="field"><span>Titel</span><input type="text" name="title" required maxlength="200"></label>
-        <label class="field"><span>Notiz</span><textarea name="text"></textarea></label>
-        <div class="row">
-          <label class="btn btn-small file-button">📎 Anhang ersetzen <input type="file" name="file"></label>
-          <label class="check small" id="remove-attachment-row"><input type="checkbox" name="removeAttachment"> Anhang entfernen</label>
-        </div>
-      </div>
-      <div class="dialog-actions">
-        <button type="submit" value="cancel" class="btn" formnovalidate>Abbrechen</button>
-        <button type="submit" value="save" class="btn btn-primary">Speichern</button>
-      </div>
-    </form>
-  </dialog>
 
   <noscript><p class="container">Diese App benötigt JavaScript.</p></noscript>
 </body>
