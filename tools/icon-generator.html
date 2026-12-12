@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Icon-Generator</title>
+  <meta name="color-scheme" content="light dark">
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    .previews { display: flex; gap: 1rem; align-items: flex-end; flex-wrap: wrap; }
+    .previews figure { margin: 0; text-align: center; font-size: 0.75rem; color: var(--muted); }
+    .previews canvas { display: block; border-radius: 22%; box-shadow: var(--shadow); }
+    .previews .maskable canvas { border-radius: 50%; }
+    input[type="color"] { width: 3rem; height: 2.5rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: none; }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <p><a href="../index.html">← zur App</a></p>
+    <h1>🎨 Icon-Generator</h1>
+    <p class="muted">Erzeugt alle App-Icons aus einem Emoji oder Zeichen – deckend (ohne Alphakanal), mit Motiv innerhalb der Maskable-Sicherheitszone. Danach <code>icons.zip</code> in den Ordner <code>icons/</code> entpacken und <code>npm run bump</code> ausführen.</p>
+
+    <section class="card stack">
+      <div class="row">
+        <label class="field grow"><span>Emoji / Zeichen</span><input type="text" id="glyph" value="📝" maxlength="8"></label>
+        <label class="field"><span>Farbe 1</span><input type="color" id="from" value="#3b82f6"></label>
+        <label class="field"><span>Farbe 2</span><input type="color" id="to" value="#6366f1"></label>
+        <label class="field"><span>Größe</span><input type="number" id="scale" value="56" min="20" max="80" step="2" style="width:5rem"></label>
+      </div>
+      <div class="previews" id="previews"></div>
+      <div class="row">
+        <button type="button" class="btn btn-primary" id="download">⬇️ icons.zip herunterladen</button>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { encodePng, rgbaToRgb, hexToRgb, ICON_SIZES } from './png.js';
+    import { zip } from '../lib/zip.js';
+    import { saveFile } from '../lib/files.js';
+
+    const $ = id => document.getElementById(id);
+
+    function draw(size) {
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      const gradient = ctx.createLinearGradient(0, 0, size, size);
+      gradient.addColorStop(0, $('from').value);
+      gradient.addColorStop(1, $('to').value);
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, size, size);
+      // Glyph stays inside the central 80 % (maskable safe zone).
+      ctx.font = `${size * $('scale').value / 100}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",system-ui,sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText($('glyph').value || '?', size / 2, size * 0.53);
+      return canvas;
+    }
+
+    function preview() {
+      $('previews').replaceChildren(...[[180, 'iOS', ''], [192, 'maskable', 'maskable'], [32, 'Favicon', '']].map(([size, label, cls]) => {
+        const fig = document.createElement('figure');
+        fig.className = cls;
+        const c = draw(size);
+        c.style.width = c.style.height = `${Math.max(size / 2, 32)}px`;
+        fig.append(c, label);
+        return fig;
+      }));
+    }
+
+    $('download').addEventListener('click', async () => {
+      const files = [];
+      for (const size of ICON_SIZES) {
+        const ctx = draw(size).getContext('2d');
+        const rgb = rgbaToRgb(ctx.getImageData(0, 0, size, size), hexToRgb($('to').value));
+        files.push({ name: `icon-${size}.png`, data: await encodePng(size, size, rgb) });
+      }
+      await saveFile(await zip(files), 'icons.zip');
+    });
+
+    ['glyph', 'from', 'to', 'scale'].forEach(id => $(id).addEventListener('input', preview));
+    preview();
+  </script>
+</body>
+</html>

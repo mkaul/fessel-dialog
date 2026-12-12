@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Selbsttest</title>
+  <meta name="color-scheme" content="light dark">
+  <style>
+    html { background: #f4f6fb; }
+    @media (prefers-color-scheme: dark) { html { background: #0b0f19; } }
+  </style>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    .result { display: flex; gap: 0.5rem; padding: 0.35rem 0; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+    .result .error { color: var(--danger); display: block; font-family: var(--mono); font-size: 0.8rem; }
+    .result time { margin-left: auto; color: var(--muted); font-size: 0.75rem; white-space: nowrap; }
+    #summary[data-status="pass"] { color: var(--success); }
+    #summary[data-status="fail"] { color: var(--danger); }
+  </style>
+  <script type="module" src="./run-browser.js"></script>
+</head>
+<body>
+  <main class="container">
+    <p><a href="../index.html">← zur App</a></p>
+    <h1>🧪 Selbsttest</h1>
+    <p class="muted small">ZIP, Merge, Backup, IndexedDB, localStorage und Service Worker – direkt in diesem Browser. Legt nur eine temporäre Test-Datenbank an, die echten Daten bleiben unberührt.</p>
+    <p id="summary" class="card">läuft …</p>
+    <div id="results" class="card"></div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="de" translate="no">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Fessel-Dialog</title>
+  <meta name="description" content="Offline-first Web-App: Daten lokal im Browser, Austausch per Datei.">
+
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+
+  <!-- iOS Home-Screen app -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Fesseln">
+
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f4f6fb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b0f19" media="(prefers-color-scheme: dark)">
+
+  <!-- Critical CSS inline: the background is right from the first frame,
+       before style.css is parsed — no white flash, no dependency. -->
+  <style>
+    html { background: #f4f6fb; }
+    @media (prefers-color-scheme: dark) { html { background: #0b0f19; } }
+  </style>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="app-header">
+    <a class="app-title" href="index.html">
+      <img src="icons/icon-192.png" alt="" width="30" height="30">
+      <span>Fessel-Dialog</span>
+    </a>
+    <nav id="app-menu" aria-label="Hauptmenü"></nav>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <form id="entry-form" class="stack" autocomplete="off">
+        <label class="field">
+          <span>Titel</span>
+          <input type="text" name="title" required maxlength="200" placeholder="Worum geht es?">
+        </label>
+        <label class="field">
+          <span>Notiz</span>
+          <textarea name="text" placeholder="Text (optional)"></textarea>
+        </label>
+        <div class="row">
+          <label class="btn file-button">📎 Anhang
+            <input type="file" name="file" id="entry-file">
+          </label>
+          <span id="entry-file-name" class="muted small" style="flex:1;min-width:0;overflow-wrap:anywhere"></span>
+          <button type="submit" class="btn btn-primary">Hinzufügen</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="stack" aria-labelledby="list-heading">
+      <div class="row">
+        <h2 id="list-heading" style="margin:0">Einträge <span id="entry-count" class="muted"></span></h2>
+        <input type="search" id="search" placeholder="Suchen …" aria-label="Einträge durchsuchen" style="flex:1;min-width:8rem">
+      </div>
+      <ul id="entry-list" class="entry-list"></ul>
+      <p id="empty" class="empty" hidden>
+        Noch keine Einträge.<br>
+        Alles bleibt auf diesem Gerät – zum Übertragen ☰ → Exportieren / Importieren.
+      </p>
+    </section>
+  </main>
+
+  <dialog id="edit-dialog" class="dialog">
+    <form method="dialog" class="dialog-inner" id="edit-form">
+      <h2 class="dialog-title">Eintrag bearbeiten</h2>
+      <div class="dialog-body">
+        <label class="field"><span>Titel</span><input type="text" name="title" required maxlength="200"></label>
+        <label class="field"><span>Notiz</span><textarea name="text"></textarea></label>
+        <div class="row">
+          <label class="btn btn-small file-button">📎 Anhang ersetzen <input type="file" name="file"></label>
+          <label class="check small" id="remove-attachment-row"><input type="checkbox" name="removeAttachment"> Anhang entfernen</label>
+        </div>
+      </div>
+      <div class="dialog-actions">
+        <button type="submit" value="cancel" class="btn" formnovalidate>Abbrechen</button>
+        <button type="submit" value="save" class="btn btn-primary">Speichern</button>
+      </div>
+    </form>
+  </dialog>
+
+  <noscript><p class="container">Diese App benötigt JavaScript.</p></noscript>
+</body>
+</html>
