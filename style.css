@@ -375,8 +375,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible, button:focus-
   font-size: 0.8rem; font-variant-numeric: tabular-nums; cursor: default;
 }
 .fchip.is-later { opacity: 0.4; border-style: dashed; }
-.fchip.is-done { border-color: var(--right); color: var(--right); }
-.fchip.is-done::after { content: "✓"; margin-left: 0.15rem; font-size: 0.7rem; }
+.fchip.is-done { border-color: var(--right); color: var(--right); background: color-mix(in srgb, var(--right) 14%, var(--surface)); font-weight: 600; }
 .fchip.is-current { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 700; }
 
 /* Node card */

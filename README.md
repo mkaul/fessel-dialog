@@ -1,7 +1,7 @@
 # Fessel-Dialog · Fetter Dialogue
 
 Ein sokratischer Dialog durch die zehn Fesseln (*saṃyojana*, AN 10.13), als Offline-Web-App auf Deutsch und Englisch.
-Version 0.1 behandelt die drei Fesseln, die nach MN 2 beim Stromeintritt fallen: Persönlichkeitsansicht, Zweifel und das Hängen an Regeln und Riten.
+Version 0.2 führt durch alle zehn Fesseln: die drei des Stromeintritts, die beiden affektiven Fesseln des Nichtwiederkehrers und die fünf höheren.
 
 - **Multiple Choice mit Verzweigung.** Wohin es weitergeht, hängt von der Antwort ab und vom bisherigen Stand (gesammelte Befunde, besuchte Fragen, Häufung von Fallstrick-Klassen).
 - **Kreise ohne Wiederholung.** Führt eine Antwort zurück zu einer schon gestellten Frage, erscheint sie mit einem Spiegel: was damals gewählt wurde, was seitdem erkannt oder verfehlt wurde, dazu eine eigene Variante des Einleitungstextes. Nach drei Besuchen geht es über einen festgelegten Ausweg weiter.
@@ -11,7 +11,7 @@ Version 0.1 behandelt die drei Fesseln, die nach MN 2 beim Stromeintritt fallen:
 
 ## Inhalt bearbeiten
 
-Der ganze Dialog steht in [`data/dialog.js`](data/dialog.js) im Format `fessel-dialog/1`:
+Der Dialog steht in [`data/dialog.js`](data/dialog.js) (Rahmen, Klassen, Fessel 1–3, Ende), [`data/fesseln-4-5.js`](data/fesseln-4-5.js) und [`data/fesseln-6-10.js`](data/fesseln-6-10.js), alle im Format `fessel-dialog/1`:
 
 | Teil | Bedeutung |
 |---|---|
@@ -56,9 +56,8 @@ Keine Abhängigkeiten, kein Build-Schritt. Aufgebaut auf [web-app-template-minim
 
 Auf GitHub Pages: Settings → Pages → Branch `main`, Ordner `/`. Vor jedem Deploy `npm run bump`, sonst sehen installierte Apps das Update nicht.
 
-## Grenzen von Version 0.1
+## Grenzen
 
-- Fessel 4–10 sind in der Fortschrittsleiste angelegt, aber noch ohne Fragen.
-- Die Dialoge für Export, Import und Zurücksetzen (aus dem Template) sind nur deutsch.
-- Beim Aṅguttara und beim Sutta-Nipāta verlinkt die deutsche Fassung auf den Index von palikanon.com, nicht auf die einzelne Lehrrede.
-- Kanonstellen sind gegen Übersetzungen geprüft (Access to Insight, dhammatalks.org, palikanon.com), nicht gegen eine Pāli-Edition.
+- Kanonstellen sind gegen Übersetzungen geprüft (Access to Insight, dhammatalks.org, palikanon.com, SuttaCentral), nicht gegen eine Pāli-Edition.
+- Schanilecs Einzelseiten zu Fessel 4 und 5 waren beim Schreiben nicht abrufbar; dort stützt sich der Dialog auf seine Übersichtsseite.
+- Wo der Dialog nonduale Lehren mit kanonischen Begriffen vergleicht (etwa grenzenloses Bewusstsein und die siebte Fessel), ist das als Deutung gekennzeichnet.
