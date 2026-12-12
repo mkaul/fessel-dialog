@@ -13,6 +13,9 @@
 //         class A–G = pitfall class of the Near-Misses maps, map = entry ids
 //         in map-buddha.html.
 
+import * as F45 from './fesseln-4-5.js';
+import * as F610 from './fesseln-6-10.js';
+
 const L = (de, en) => ({ de, en });
 
 const STS = 'https://www.simplytheseen.com/';
@@ -46,7 +49,7 @@ const F3_EXIT = [
 
 export default {
   format: 'fessel-dialog/1',
-  version: 1,
+  version: 2,
   modified: '2026-12-12',
   langs: ['de', 'en'],
   start: 'start',
@@ -55,13 +58,13 @@ export default {
     1: { pali: 'sakkāya-diṭṭhi', group: 'lower', active: true, name: L('Persönlichkeitsansicht', 'Identity view') },
     2: { pali: 'vicikicchā', group: 'lower', active: true, name: L('Zweifel', 'Doubt') },
     3: { pali: 'sīlabbata-parāmāsa', group: 'lower', active: true, name: L('Hängen an Regeln und Riten', 'Grasping at rules and rites') },
-    4: { pali: 'kāma-rāga', group: 'lower', name: L('Sinnenbegehren', 'Sensual desire') },
-    5: { pali: 'vyāpāda', group: 'lower', name: L('Übelwollen', 'Ill will') },
-    6: { pali: 'rūpa-rāga', group: 'higher', name: L('Begehren nach Form', 'Desire for form') },
-    7: { pali: 'arūpa-rāga', group: 'higher', name: L('Begehren nach Formlosem', 'Desire for the formless') },
-    8: { pali: 'māna', group: 'higher', name: L('Dünkel („ich bin“)', 'Conceit (“I am”)') },
-    9: { pali: 'uddhacca', group: 'higher', name: L('Unruhe', 'Restlessness') },
-    10: { pali: 'avijjā', group: 'higher', name: L('Nichtwissen', 'Ignorance') },
+    4: { pali: 'kāma-rāga', group: 'lower', active: true, name: L('Sinnenbegehren', 'Sensual desire') },
+    5: { pali: 'vyāpāda', group: 'lower', active: true, name: L('Übelwollen', 'Ill will') },
+    6: { pali: 'rūpa-rāga', group: 'higher', active: true, name: L('Begehren nach Form', 'Desire for form') },
+    7: { pali: 'arūpa-rāga', group: 'higher', active: true, name: L('Begehren nach Formlosem', 'Desire for the formless') },
+    8: { pali: 'māna', group: 'higher', active: true, name: L('Dünkel („ich bin“)', 'Conceit (“I am”)') },
+    9: { pali: 'uddhacca', group: 'higher', active: true, name: L('Unruhe', 'Restlessness') },
+    10: { pali: 'avijjā', group: 'higher', active: true, name: L('Nichtwissen', 'Ignorance') },
   },
 
   // The seven pitfall classes of the Near-Misses map "Landkarte der Fehlformen".
@@ -94,6 +97,8 @@ export default {
     stufen: L('Erleuchtung als Leistungssport', 'Awakening as competitive sport'),
     spirmat: L('Spiritueller Materialismus', 'Spiritual materialism'),
     jhana: L('Versenkung als Ziel', 'Absorption as the goal'),
+    einverstanden: L('„Mit allem einverstanden sein“', '“Agreeing with everything”'),
+    perennial: L('Perennialismus und Neo-Vedānta', 'Perennialism and Neo-Vedānta'),
   },
 
   tags: {
@@ -197,6 +202,10 @@ export default {
     'f3-nur-identifikation': { fetter: 3, kind: 'miss', class: 'G', label: L('Dritte Fessel nur als Identifikation gelesen', 'Third fetter read only as identification') },
     'f3-ethik-bleibt': { fetter: 3, kind: 'insight', label: L('Sittlichkeit bleibt und trägt', 'Virtue remains and carries') },
     'f3-ethik-relativ': { fetter: 3, kind: 'miss', class: 'C', map: ['antinom'], label: L('Ethik nur auf der relativen Ebene', 'Ethics only on the relative level') },
+
+    // Fetters 4–10: data/fesseln-4-5.js, data/fesseln-6-10.js
+    ...F45.tags,
+    ...F610.tags,
   },
 
   nodes: {
@@ -205,14 +214,14 @@ export default {
       kind: 'info',
       title: L('Zehn Fesseln, Schritt für Schritt', 'Ten fetters, step by step'),
       text: L(
-`Der Buddha nennt zehn Fesseln (*saṃyojana*), die an das Werden binden: fünf niedere und fünf höhere (AN 10.13). Dieser Dialog prüft dein Verständnis der ersten drei. Das sind die Fesseln, die nach MN 2 zusammen beim Stromeintritt fallen.
+`Der Buddha nennt zehn Fesseln (*saṃyojana*), die an das Werden binden: fünf niedere und fünf höhere (AN 10.13). Dieser Dialog führt durch alle zehn: zuerst die drei, die nach MN 2 zusammen beim Stromeintritt fallen, dann die beiden affektiven Fesseln des Nichtwiederkehrers und zuletzt die fünf höheren.
 
 Du beantwortest Fragen mit mehreren Antwortmöglichkeiten. Jede Antwort wird ausgewertet: Was trifft, was ist ungenau, was liegt knapp daneben? Wohin es weitergeht, hängt von deiner Antwort ab und von dem, was sich bisher gezeigt hat. Kommst du an eine Frage zurück, steht sie nicht unverändert da, sondern mit dem, was sich inzwischen ergeben hat.
 
 Fehlsichten werden den sieben Klassen der [Near-Misses-Landkarten](https://mkaul.github.io/near-misses/) zugeordnet, von A (Verdinglichung) bis G (Entkontextualisierung). Wo Kevin Schanilec ([Simply The Seen](${STS}the-ten-fetters.html)) vom Kanon abweicht, ist das vermerkt. Maßstab ist der Pāli-Kanon.
 
 Es geht nicht um Punkte. Eine falsche Antwort, die du wirklich vertrittst, bringt mehr als eine richtige, die du nur wiedererkennst.`,
-`The Buddha names ten fetters (*saṃyojana*) that bind to becoming: five lower and five higher (AN 10.13). This dialogue tests your understanding of the first three. These are the fetters that, according to MN 2, fall together at stream-entry.
+`The Buddha names ten fetters (*saṃyojana*) that bind to becoming: five lower and five higher (AN 10.13). This dialogue goes through all ten: first the three that, according to MN 2, fall together at stream-entry, then the two affective fetters of the non-returner, and finally the five higher ones.
 
 You answer multiple-choice questions. Each answer is evaluated: what hits, what is imprecise, what lands just beside the mark? Where you go next depends on your answer and on what has emerged so far. If you come back to a question, it is not shown unchanged but together with what has happened since.
 
@@ -1234,19 +1243,22 @@ Schanilec’s conclusion that the second and third fetters fall by themselves wi
       fetter: 3, kind: 'summary',
       title: L('Zwischenstand: dritte Fessel', 'Interim result: third fetter'),
       text: L(`Was sich beim Hängen an Regeln und Riten gezeigt hat.`, `What emerged regarding grasping at rules and rites.`),
-      next: 'ende',
+      next: 'stufe-strom',
     },
+
+    ...F45.nodes,
+    ...F610.nodes,
 
     ende: {
       kind: 'end', summaryOf: null,
-      title: L('Bilanz: Fessel 1 bis 3', 'Result: fetters 1 to 3'),
+      title: L('Bilanz: alle zehn Fesseln', 'Result: all ten fetters'),
       text: L(
-`Das sind die drei Fesseln, die nach MN 2 zusammen beim Stromeintritt fallen. Unten steht die Zusammenfassung aller drei Abschnitte; die Seite „Stand“ zeigt den ganzen Verlauf mit allen Rückmeldungen.
+`Damit hast du alle zehn Fesseln durchlaufen: die drei, die nach MN 2 beim Stromeintritt fallen, die beiden affektiven, die der Nichtwiederkehrer aufgegeben hat, und die fünf höheren, die erst der Arahant ganz los ist (MN 22).
 
-Die Fesseln 4 bis 10 folgen in einer späteren Version. Wenn du den Dialog neu beginnst, triffst du auf neue Varianten, sobald du anders antwortest.`,
-`These are the three fetters that, according to MN 2, fall together at stream-entry. Below is the summary of all three sections; the “Progress” page shows the whole course with all feedback.
+Unten steht die Zusammenfassung aller Abschnitte; die Seite „Stand“ zeigt den ganzen Verlauf mit allen Rückmeldungen. Wenn du den Dialog neu beginnst, triffst du auf neue Varianten, sobald du anders antwortest. Und denk an das Floß: Diese Karte ist für den Weg, nicht für das Ufer (MN 22).`,
+`You have now gone through all ten fetters: the three that, according to MN 2, fall at stream-entry, the two affective ones that the non-returner has abandoned, and the five higher ones that only the arahant is fully free of (MN 22).
 
-Fetters 4 to 10 will follow in a later version. If you start the dialogue again, you will meet new variants as soon as you answer differently.`),
+Below is the summary of all sections; the “Progress” page shows the whole course with all feedback. If you start the dialogue again, you will meet new variants as soon as you answer differently. And remember the raft: this map is for the path, not for the shore (MN 22).`),
     },
   },
 };

@@ -223,16 +223,19 @@ export const tests = [
     assert.ok(nodeCount >= 30, `nur ${nodeCount} Knoten`);
   } },
 
-  { name: 'Dialog: richtige Antworten führen durch Fessel 1–3 zum Ende', async run() {
+  { name: 'Dialog: richtige Antworten führen durch alle zehn Fesseln zum Ende', async run() {
     const { state, seen } = walk(v => rightOf(v.id));
     assert.ok(state.finished, 'Ende erreicht');
     const ids = new Set(seen.map(v => v.id));
-    for (const must of ['f1-was', 'f1-gewahrsein', 'f1-khemaka', 'f2-sechzehn', 'f3-was', 'f3-mitte', 'f1-bilanz', 'f2-bilanz', 'f3-bilanz'])
+    for (const must of ['f1-was', 'f1-gewahrsein', 'f1-khemaka', 'f2-sechzehn', 'f3-was', 'f3-mitte', 'stufe-strom',
+      'f4-einsicht', 'f45-weg', 'f6-dhammarag', 'f7-mn1', 'f8-khemaka', 'f9-nahrung', 'f10-floss',
+      ...Array.from({ length: 10 }, (_, i) => `f${i + 1}-bilanz`)])
       assert.ok(ids.has(must), `${must} nicht besucht`);
+    for (let f = 1; f <= 10; f++) assert.ok(summarize(dialog, state, f).answered >= 3, `Fessel ${f}: zu wenige Fragen`);
     assert.ok(seen.every(v => !v.mirror), 'ohne Fehler keine Rückkehr');
     const sum = summarize(dialog, state);
     assert.equal(sum.verdicts.miss, 0);
-    assert.ok(sum.insights.length >= 15, `nur ${sum.insights.length} Einsichten`);
+    assert.ok(sum.insights.length >= 40, `nur ${sum.insights.length} Einsichten`);
   } },
 
   { name: 'Dialog: Rückkehr zeigt Spiegel, Variante und vorige Antwort', async run() {

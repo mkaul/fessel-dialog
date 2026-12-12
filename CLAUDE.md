@@ -5,7 +5,8 @@ Architektur: docs/ARCHITEKTUR.md · Hintergrund: docs/STAERKEN.md
 
 ## Fessel-Dialog
 
-- Inhalt nur in `data/dialog.js` (Format `fessel-dialog/1`, siehe README). Jeder Text braucht `de` und `en`.
+- Inhalt nur in `data/`: `dialog.js` (Rahmen, Klassen, Fessel 1–3, Ende), `fesseln-4-5.js`, `fesseln-6-10.js`
+  (Format `fessel-dialog/1`, siehe README). Jeder Text braucht `de` und `en`.
 - Logik nur in `lib/engine.js` (rein, Node-testbar). Die Seiten rendern, was die Engine liefert.
 - Nach jeder Inhaltsänderung `npm run check` (Graph) und `npm test` (u. a. 300 Zufallsläufe).
 - Maßstab der Rückmeldungen ist der Pāli-Kanon. Abweichungen von Simply The Seen ausdrücklich kennzeichnen.

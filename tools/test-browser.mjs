@@ -134,7 +134,8 @@ try {
   step(await waitFor('!!navigator.serviceWorker.controller'), 'Service Worker steuert die Seite');
   await waitFor(`${title} === 'Zehn Fesseln, Schritt für Schritt'`);
   await evaluate(`document.querySelector('#node-actions .btn-primary').click()`);
-  await waitFor(`${title} === 'Was ist eine Fessel?'`);
+  await waitFor(`${title} === 'Was ist eine Fessel?' && document.querySelectorAll('.option:not([disabled])').length === 4`);
+  await sleep(200); // let a re-render after saving the session settle
   await evaluate(`document.querySelectorAll('.option')[2].click()`);
   step(await waitFor(`document.querySelector('.feedback .verdict')?.textContent === 'Trifft'`), 'Antwort ausgewertet (Rückmeldung „Trifft“)');
   await evaluate(`document.getElementById('btn-next').click()`);

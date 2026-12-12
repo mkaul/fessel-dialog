@@ -39,7 +39,7 @@ function renderProgress(view) {
     ...Object.entries(dialog.fetters).map(([n, f]) => {
       const num = Number(n);
       const cls = ['fchip', f.active ? '' : 'is-later', view.fetter === num ? 'is-current' : '', done(num) ? 'is-done' : ''].filter(Boolean).join(' ');
-      return h('span', { class: cls, title: `${t('fetter', lang)} ${n}: ${pick(f.name, lang)} (${f.pali})${f.active ? '' : ` – ${t('follows', lang)}`}` }, n);
+      return h('span', { class: cls, title: `${t('fetter', lang)} ${n}: ${pick(f.name, lang)} (${f.pali})${f.active ? '' : ` – ${t('follows', lang)}`}${done(num) ? ' ✓' : ''}` }, n);
     }),
   ];
   $progress.replaceChildren(h('div', { class: 'fchips' }, ...chips));

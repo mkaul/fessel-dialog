@@ -15,7 +15,7 @@
 // were closed — the app never switches versions under the user's hands.
 
 const APP_ID = 'fessel-dialog';
-const APP_VERSION = '0.1.0';
+const APP_VERSION = '0.2.0';
 
 const CACHE_PREFIX = `${APP_ID}-`;
 const CACHE_NAME = `${CACHE_PREFIX}v${APP_VERSION}`;
@@ -31,6 +31,8 @@ const PRECACHE_URLS = [
   './stand.js',
   './settings.js',
   './data/dialog.js',
+  './data/fesseln-4-5.js',
+  './data/fesseln-6-10.js',
   './lib/engine.js',
   './lib/richtext.js',
   './lib/render.js',
