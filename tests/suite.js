@@ -336,6 +336,15 @@ export const tests = [
     assert.equal(parseRich('a\n\nb').length, 2);
     assert.equal(parseInline('DNA 12').length, 1, 'kein Treffer mitten im Wort');
     assert.equal(nearMissURL('glas', 'en'), 'https://mkaul.github.io/near-misses/map-buddha.html?lang=en#glas');
+    // AN and Sn: the German link goes to the palikanon index, so an English link to the sutta follows.
+    const an = parseInline('nach AN 3.65 prüfen', 'de');
+    assert.deepEqual(an.map(t => t.text), ['nach ', 'AN 3.65', 'EN', ' prüfen']);
+    assert.equal(an[1].href, 'https://www.palikanon.com/angutt/a03_000_idx.html');
+    assert.equal(an[2].href, 'https://suttacentral.net/an3.65/en/sujato');
+    assert.ok(an[2].alt);
+    assert.equal(parseInline('Sn 4.9', 'de')[1].href, 'https://suttacentral.net/snp4.9/en/sujato');
+    assert.equal(parseInline('MN 44', 'de').length, 1, 'MN hat eigene deutsche Seiten, kein Zusatzlink');
+    assert.equal(parseInline('AN 3.65', 'en').length, 1, 'auf Englisch nur ein Link');
   } },
 
   { name: 'Dialog: alle Texte ohne Markup-Fehler (Sternchen, Klammern)', async run() {

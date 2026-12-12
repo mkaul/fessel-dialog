@@ -358,6 +358,11 @@ input:focus-visible, textarea:focus-visible, select:focus-visible, button:focus-
 
 .pali { font-style: italic; }
 .canon { white-space: nowrap; }
+.canon-alt {
+  margin-left: 0.2em; padding: 0 0.25em; border: 1px solid currentColor; border-radius: 3px;
+  font: 600 0.62em var(--font); letter-spacing: 0.03em; vertical-align: 0.25em; text-decoration: none;
+}
+.canon-alt:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
 
 /* Progress strip */
 .progress { margin-bottom: 0.75rem; }
