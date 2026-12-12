@@ -126,6 +126,7 @@ try {
     return null;
   };
   const menuVersion = `document.querySelector('.menu-version')?.textContent || ''`;
+  const titleVersion = `document.querySelector('.app-title .app-version')?.textContent || ''`;
 
   const title = `document.querySelector('.node-title')?.textContent || ''`;
   await open(base + 'index.html');
@@ -151,6 +152,7 @@ try {
   step(await waitFor(`document.querySelector('#current .tag-insight') !== null`), 'Server aus: Seite „Stand“ zeigt die Einsicht');
   await open(base + 'settings.html');
   step(await waitFor(`document.getElementById('app-version')?.textContent === '${v1}'`), `Server aus: Einstellungen laden, Version ${v1}`);
+  step(await waitFor(`${titleVersion} === 'v${v1}'`), `Server aus: Titelzeile zeigt v${v1} aus dem Manifest`);
   step(problems.length === 0, `Server aus: keine Fehler in der Konsole${problems.length ? ' – ' + problems.join(' | ') : ''}`);
   const uncached = await evaluate(`fetch('nicht-im-cache.txt').then(r => r.status, () => 'network-error')`);
   step(uncached === 503, `Gegenprobe: Server ist wirklich aus (nicht gecachte Datei → ${uncached})`);
@@ -168,11 +170,13 @@ try {
   step(waiting, 'Neue Version installiert, wartet');
   await open(base + 'index.html');
   step(await waitFor(`${menuVersion} === 'Version ${v1}'`), `Kein stiller Versionswechsel beim Neuladen (weiter ${v1})`);
+  step(await waitFor(`${titleVersion} === 'v${v1}'`), `Titelzeile bleibt bei v${v1}, solange das Update wartet`);
   step(await waitFor(`document.getElementById('btn-update')?.textContent.includes('bereit')`), 'Menü zeigt "Update installieren (bereit)"');
 
   await evaluate(`document.getElementById('btn-update').click()`);
   await sleep(500);
   step(await waitFor(`${menuVersion} === 'Version ${v2}'`, 15000), `Update-Button: neu geladen in Version ${v2}`);
+  step(await waitFor(`${titleVersion} === 'v${v2}'`), `Titelzeile zeigt nach dem Update v${v2}`);
   step(await waitFor(`${title} === 'Was fällt weg?'`), 'Daten nach Update unverändert');
   const caches = await evaluate(`caches.keys()`);
   step(JSON.stringify(caches) === JSON.stringify([`${APP_ID}-v${v2}`]), `Alter Cache entfernt (${caches.join(', ')})`);

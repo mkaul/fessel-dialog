@@ -112,6 +112,11 @@ img { max-width: 100%; }
 }
 .app-title img { border-radius: 7px; flex-shrink: 0; }
 .app-title span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app-title .app-version {
+  align-self: flex-start; flex-shrink: 0; margin: 0.1rem 0 0 -0.35rem;
+  font-size: 0.68rem; font-weight: 500; letter-spacing: 0.02em; color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
 
 /* ── Menu (lib/header-menu.js) ───────────────────────────────────────────── */
 
@@ -486,6 +491,8 @@ input:focus-visible, textarea:focus-visible, select:focus-visible, button:focus-
 .sources { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.3rem; }
 
 @media (max-width: 520px) {
+  .fchips { gap: 0.2rem; }
+  .fchip { min-width: 1.6rem; height: 1.6rem; padding: 0 0.2rem; font-size: 0.74rem; }
   .node { padding: 1.1rem 1rem 1rem; }
   .node-title { font-size: 1.35rem; }
   .class-bars li { grid-template-columns: auto 1fr auto; }
