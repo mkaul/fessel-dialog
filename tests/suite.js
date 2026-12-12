@@ -9,6 +9,7 @@ import { encodePng, pngInfo, drawDefaultIcon } from '../tools/png.js';
 import dialog from '../data/dialog.js';
 import { newState, choose, viewNode, validateDialog, summarize, undo, replay, evalCond, MAX_VISITS } from '../lib/engine.js';
 import { refURL, parseRich, parseInline, nearMissURL } from '../lib/richtext.js';
+import { tr, loc } from '../lib/i18n.js';
 
 // Walk the dialogue choosing answers with `pick(view, state)` until the end.
 function walk(pick, { maxSteps = 400, lang = 'de' } = {}) {
@@ -211,8 +212,8 @@ export const tests = [
     const foreign = new File([JSON.stringify({ format: 'andere-app-backup', app: 'Andere App', schemaVersion: 1, stores: {} })], 'x.json');
     await assert.rejects(() => readBackupFile(foreign), /Andere App/);
     const newer = new File([JSON.stringify({ format: BACKUP_FORMAT, schemaVersion: 999, stores: {} })], 'x.json');
-    await assert.rejects(() => readBackupFile(newer), /neueren App-Version/);
-    await assert.rejects(() => readBackupFile(new File(['kaputt'], 'x.json')), /weder/);
+    await assert.rejects(() => readBackupFile(newer), /neueren App-Version|newer app version/);
+    await assert.rejects(() => readBackupFile(new File(['kaputt'], 'x.json')), /weder|neither/);
   } },
 
   // ── Dialogue content and engine ──────────────────────────────────────────
@@ -312,6 +313,16 @@ export const tests = [
     assert.ok(errors.some(e => e.includes('„fehlt“')), 'fehlendes Ziel');
     assert.ok(errors.some(e => e.includes('Kreis') && e.includes('exit')), 'Kreis ohne exit');
     assert.ok(errors.some(e => e.includes('Endknoten')), 'kein Ende');
+  } },
+
+  { name: 'i18n: tr/loc und zweisprachige Sitzungsbezeichnung für die Import-Vorschau', async run() {
+    assert.equal(tr('Ja', 'Yes', 'en'), 'Yes');
+    assert.equal(tr('Ja', 'Yes', 'de'), 'Ja');
+    assert.equal(loc({ de: 'Sitzungen', en: 'Sessions' }, 'en'), 'Sessions');
+    assert.equal(loc('nur deutsch', 'en'), 'nur deutsch');
+    const label = STORES.sessions.label({ createdAt: '2026-12-12T09:00:00.000Z', state: { finished: true } });
+    assert.ok(label.de.startsWith('Sitzung vom') && label.de.endsWith('(abgeschlossen)'));
+    assert.ok(label.en.startsWith('Session of') && label.en.endsWith('(finished)'));
   } },
 
   { name: 'Text: Kanonstellen, Links, Kursiv', async run() {
