@@ -3,7 +3,7 @@
   "name": "Fessel-Dialog",
   "short_name": "Fesseln",
   "description": "Sokratischer Dialog durch die zehn Fesseln (saṃyojana) – offline.",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "lang": "de",
   "start_url": "./index.html",
   "scope": "./",
