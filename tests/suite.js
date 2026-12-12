@@ -301,6 +301,31 @@ export const tests = [
     assert.ok(!evalCond({ unvisited: ['y'] }, s, dialog));
   } },
 
+  { name: 'Engine: allgemeine Abschnitte und eigene Bewertungsarten (für andere Dialoge)', async run() {
+    const L = t => ({ de: t, en: t });
+    const d = {
+      format: 'fessel-dialog/1', start: 'q', sections: { A: { name: L('Abschnitt A') } }, classes: {}, verdicts: ['match', 'far'],
+      tags: { 'mine-A': { section: 'A', kind: 'open', label: L('meine Sicht') } },
+      nodes: {
+        q: { section: 'A', kind: 'question', title: L('Frage'), q: L('?'), options: [
+          { id: 'x', verdict: 'match', tags: ['mine-A'], text: L('x'), fb: L('gleich'), next: 'e' },
+          { id: 'y', verdict: 'far', text: L('y'), fb: L('anders'), next: 'e' }] },
+        e: { kind: 'end', title: L('Ende') },
+      },
+    };
+    assert.deepEqual(validateDialog(d).errors, []);
+    const v = viewNode(d, newState(d));
+    assert.equal(v.section, 'A');
+    assert.equal(v.sectionName, 'Abschnitt A');
+    const s = choose(d, newState(d), 'x').state;
+    const sum = summarize(d, s, 'A');
+    assert.equal(sum.verdicts.match, 1);
+    assert.equal(sum.answered, 1);
+    assert.equal(sum.open[0].id, 'mine-A');
+    const bad = structuredClone(d); bad.nodes.q.options[1].verdict = 'quatsch';
+    assert.ok(validateDialog(bad).errors.some(e => e.includes('quatsch')));
+  } },
+
   { name: 'Dialog: Validierung findet fehlende Ziele und Kreise ohne Ausweg', async run() {
     const L = t => ({ de: t, en: t });
     const bad = {
